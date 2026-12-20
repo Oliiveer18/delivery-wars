@@ -34,6 +34,7 @@ body:has(#panel:not([hidden])) #hud{visibility:hidden}
 .mcard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 14px;background:#ffffff14;border-radius:18px}.mhelp,.mhead small,.mcard small{opacity:1}.mcard small{display:block;font-size:11px;color:#ffcb48!important;text-transform:uppercase;letter-spacing:1px}.mcard b{font-size:19px}
 .mkeys{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:9px;font-size:11px}.mkeys i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:5px}.mhelp{color:#a9c4dc!important;display:block;text-align:center;margin-top:6px;font-size:10px;opacity:.6}
 @media(max-height:520px){#bigmap{width:calc(97dvh - 120px)}.mkeys,.mhelp{display:none}.mcard{margin-top:6px;padding:6px 12px}.mhead{padding-bottom:4px}}
+.clock{display:block;width:120px;height:5px;margin:4px 0 2px;border-radius:3px;background:#ffffff33;overflow:hidden}.clock u{display:block;height:100%}#result{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:30;width:min(82vw,330px);padding:16px 20px;border-radius:28px;background:linear-gradient(160deg,#173a5ef5,#0d2036f5);color:#fff;border:2px solid #ffffff38;box-shadow:0 20px 50px #04101d88;pointer-events:none;text-align:center;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}#result .stars i{font-style:normal;font-size:50px;line-height:1;background:linear-gradient(90deg,#ffcb33 var(--f),#ffffff30 var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}#result h3{margin:2px 0 8px;font-size:24px;color:#3ae0be}#result p{display:flex;justify-content:space-between;align-items:center;margin:6px 0;text-align:left}#result small{display:block;font-size:11px;opacity:.65}#result b{color:#ffcb48}
 </style>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -656,7 +657,7 @@ else{c.p0=lanePoint(b,c.d,-JX);c.p2=lanePoint(b,c.next,JX);c.p1=c.d[0]===c.next[
 let l=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);c.len=(l(c.p0,c.p2)+l(c.p0,c.p1)+l(c.p1,c.p2))/2}
 function carPlace(c){let u=Math.min(1,c.s/c.len),w=1-u,x=w*w*c.p0[0]+2*w*u*c.p1[0]+u*u*c.p2[0],z=w*w*c.p0[1]+2*w*u*c.p1[1]+u*u*c.p2[1]
 c.dx=w*(c.p1[0]-c.p0[0])+u*(c.p2[0]-c.p1[0]);c.dz=w*(c.p1[1]-c.p0[1])+u*(c.p2[1]-c.p1[1]);let n=Math.hypot(c.dx,c.dz)||1;c.dx/=n;c.dz/=n;c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(c.dx,c.dz)}
-;[[[0,0],[1,0]],[[2,0],[0,1]],[[4,1],[-1,0]],[[1,2],[1,0]],[[3,2],[0,-1]],[[4,3],[0,1]],[[0,4],[0,-1]],[[2,4],[-1,0]],[[1,0],[0,1]],[[3,4],[1,0]]].forEach(([a,d],i)=>{let c={g:mkCar(colors[i%5]),a,d,turn:false,s:2,v:0,stuck:0,ghost:0,honk:0,own:null};c.next=nextDir([a[0]+d[0],a[1]+d[1]],d);carPath(c);carPlace(c);c.g.userData.ai=c;cars.push(c.g)})
+;[[[0,0],[1,0]],[[2,0],[0,1]],[[4,1],[-1,0]],[[1,2],[1,0]],[[3,2],[0,-1]],[[4,3],[0,1]],[[0,4],[0,-1]],[[2,4],[-1,0]],[[1,0],[0,1]],[[3,4],[1,0]],[[0,2],[0,-1]],[[3,0],[0,1]],[[2,2],[-1,0]],[[1,3],[0,1]]].forEach(([a,d],i)=>{let c={g:mkCar(colors[i%5]),a,d,turn:false,s:2,v:0,stuck:0,ghost:0,honk:0,own:null};c.next=nextDir([a[0]+d[0],a[1]+d[1]],d);carPath(c);carPlace(c);c.g.userData.ai=c;cars.push(c.g)})
 for(let [x,z,a] of [[51.9,-33,0],[51.9,15,0],[-51.9,-9,3.14],[-51.9,39,3.14],[-33,51.9,-1.57],[15,51.9,-1.57],[-9,-51.9,1.57],[39,-51.9,1.57]]){let g=mkCar(colors[parked.length%5]);g.position.set(x,0,z);g.rotation.y=a;g.scale.setScalar(.9);parked.push(g)}
 // Peatones: aceras y pasos de cebra forman una rejilla de 8x8 esquinas.
 const WX=XS.flatMap((x,i)=>[...(i?[x-4.65]:[]),...(i<4?[x+4.65]:[])]),folk=walkers.map((g,i)=>({g,at:[(i*3)%8,(i*5+i/8|0)%8],prev:null,to:null,s:0,speed:1.5+(i%5)*.18,dodge:0,side:[0,0],cross:null,x:0,z:0}))
@@ -673,8 +674,10 @@ if(go)w.s+=w.speed*dt*(w.cross?1.25:1)
 let u=Math.min(1,w.s/len);w.x=ax+(bx-ax)*u;w.z=az+(bz-az)*u
 // Se apartan de un salto si vas hacia ellos.
 let px=w.x-p.x,pz=w.z-p.z,near=Math.hypot(px,pz)
-if(w.dodge<=0&&near<2.4&&Math.abs(v)>3){let hx=Math.sin(p.a),hz=Math.cos(p.a),side=px*hz-pz*hx<0?-1:1;w.side=[hz*side,-hx*side];w.dodge=1.2;if(t>oofAt){oofAt=t+4;tell('¡Eh, cuidado!')}}
-let hop=0,ox=0,oz=0;if(w.dodge>0){w.dodge=Math.max(0,w.dodge-dt);let k=Math.sin(Math.PI*w.dodge/1.2);ox=w.side[0]*2.3*k;oz=w.side[1]*2.3*k;hop=k*.6}
+{let way=Math.sign(v)||1,hx=Math.sin(p.a)*way,hz=Math.cos(p.a)*way,front=px*hx+pz*hz,across=px*hz-pz*hx
+if(Math.abs(v)>2&&front>-.5&&front<2.5+Math.abs(v)*.8&&Math.abs(across)<2){if(w.dodge<=0){let side=across<0?-1:1;w.side=[hz*side,-hx*side];w.dodge=1.4;if(near<5&&t>oofAt){oofAt=t+4;tell('¡Eh, cuidado!')}}else if(w.dodge<.5)w.dodge=1}}
+let hop=0,ox=0,oz=0;if(w.dodge>0){w.dodge=Math.max(0,w.dodge-dt);let k=Math.max(0,Math.min(1,(1.4-w.dodge)/.22,w.dodge/.4));ox=w.side[0]*2.3*k;oz=w.side[1]*2.3*k;hop=Math.sin(Math.PI*k)*.35}
+{let rx=w.x+ox-p.x,rz=w.z+oz-p.z,r=Math.hypot(rx,rz);if(r<1.7){let ux=r>.01?rx/r:Math.cos(p.a),uz=r>.01?rz/r:-Math.sin(p.a);ox+=ux*(1.7-r);oz+=uz*(1.7-r)}}
 if(w.cross&&Math.abs(v)>4&&t>fineAt&&Math.abs(p.x-mx)<(ax===bx?1:3.6)&&Math.abs(p.z-mz)<(az===bz?1:3.6)&&near<5){fineAt=t+8;p.m=Math.max(0,p.m-5);save();tell('Multa 5 €: paso de peatones ocupado');tone(880,500,.3,.1,'square')}
 w.x+=ox;w.z+=oz;let g=w.g;g.visible=Math.abs(w.x-camX)<45&&Math.abs(w.z-camZ)<60
 if(g.visible){g.position.set(w.x,(w.cross?.02:.22)+hop+(go?Math.abs(Math.sin(t*7+w.speed*9))*.05:0),w.z);g.rotation.y=Math.atan2(bx-ax,bz-az);g.rotation.z=go?Math.sin(t*7+w.speed*9)*.06:0}
@@ -759,6 +762,13 @@ let spot=Math.max(0,places.findIndex(q=>Math.hypot(q[0]-a[0],q[1]-a[1])<1)),name
 let far=0;for(let i=1;i<path.length;i++)far+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1])
 let info=panel.querySelector('#mapinfo'),html='<small>'+task+' · '+Math.round(far)+' m</small><b>'+name+'</b>';if(info&&info.last!==html){info.innerHTML=html;info.last=html}}
 
+const timeLimit=(a,b)=>Math.round((Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]))/6+12),limitOf=j=>j.limit??=timeLimit([p.x,p.z],places[j.to]),timeStar=j=>(j.el||0)<=limitOf(j)*.75?1:(j.el||0)<=limitOf(j)?.5:0,stateStar=ok=>ok>=.9?1:ok>=.7?.5:0
+const starRow=n=>[0,1,2].map(i=>'<i style="--f:'+Math.max(0,Math.min(1,n-i))*100+'%">★</i>').join('')
+let resultTimer=0
+function result(stars,when,fast,state,ok,money){let el=$('result');if(!el){el=document.createElement('div');el.id='result';document.body.append(el)}
+let row=(name,note,n)=>'<p><span>'+name+'<small>'+note+'</small></span><b>'+(n===1?'+1 ★':n===.5?'+½ ★':'—')+'</b></p>'
+el.innerHTML='<div class=stars>'+starRow(stars)+'</div><h3>+'+money+' €</h3>'+row('Entregado','Pedido en su destino',1)+row('Tiempo',when,fast)+row('Estado','Llega al '+Math.round(ok*100)+' %',state)
+el.hidden=false;clearTimeout(resultTimer);resultTimer=setTimeout(()=>el.hidden=true,4500)}
 function rebuild(){if(me){scene.remove(me);for(let o of me.children)if(o.userData.owned)o.geometry.dispose()}me=bike(colors[p.c]);me.position.set(p.x,0,p.z);me.rotation.y=p.a;if(stage()>0){part(me,black,.72,1.25,-.5,.04,.09,.7,cube,.5);part(me,black,-.72,1.05,-.9,.04,.08,.55,cube,-.4)}if(stage()>1){part(me,0x3a3f4b,.3,1.15,1.05,.55,.3,.12,cube,0,.45);part(me,black,0,1.0,-1.55,.9,.12,.1,cube,0,-.35)}let high=1.72,old=new Map(boxes.map(b=>[b.userData.job,b.userData]));boxes=carried().map((j,i)=>{let g=new T.Group;g.position.set(0,high,-1.2);me.add(g);g.userData={job:j,y:high,x:old.get(j)?.x||0,vx:old.get(j)?.vx||0};high+=cargo(g,j.type);if(cond(j)<.65){g.rotation.y=.16;if(j.type===2)g.scale.y=.75;if(j.type===3){let line=part(g,white,0,.5,.23,1.3,.035,.02);line.rotation.z=.6}}return g})
 // Las cajas que ya estaban en el suelo (partida guardada) aparecen en reposo.
 for(let d of p.jobs)if(d.drop&&!bodies.has(d))makeBody(d)}
@@ -782,14 +792,14 @@ function rank(){let all=[p,...others].sort((a,b)=>b.n-a.n);panel.innerHTML='<h2>
 function shop(){panel.innerHTML='<h2>Taller · '+p.m+' €</h2><p>Moto al '+Math.round(hp())+' %'+(p.debt?' · Debes '+p.debt+' €':'')+'</p>'+(hp()<100?btn('Ir al garaje · reparar '+repairCost()+' €','garageRoute()')+btn('Grúa hasta el garaje · 30 €','tow()'):'')+btn('Motor '+p.l+'/4 · '+(180+p.l*130)+' €','buy(0)')+btn('Portaequipajes '+p.cap+'/8 · '+p.cap*50+' €','buy(1)')+btn('Cambiar pintura · 20 €','buy(2)')+btn('Contratar piloto · 600 €','buy(3)')+'<p>'+p.staff+' pilotos · Cada uno aporta 15 € por entrega propia.</p>'+closeBtn}
 function buy(i){let cost=[180+p.l*130,p.cap*50,20,600][i];if(p.m<cost||[p.l>=4,p.cap>=8,false,p.staff>=5][i])return alert('Saldo insuficiente o límite alcanzado');p.m-=cost;if(i===0)p.l++;if(i===1)p.cap++;if(i===2)p.c=(p.c+1)%5;if(i===3)p.staff++;rebuild();save();shop()}
 function route(){return toGarage?GARAGE:special?[0,0]:source>=0&&p.jobs.length<p.cap?places[source]:target()}
-function take(i){let to=(source+5+i*2+p.n%4)%16,type=(source+p.n+i)%8;p.jobs.push({to,type,pay:35+i*20+type*5,time:Date.now()});source=-1;first(p.jobs.length-1)}
+function take(i){let to=(source+5+i*2+p.n%4)%16,type=(source+p.n+i)%8;p.jobs.push({to,type,pay:35+i*20+type*5,time:Date.now(),el:0,limit:timeLimit(places[source],places[to])});source=-1;first(p.jobs.length-1)}
 async function action(){if(!ready||!panel.hidden)return;const speed=Math.abs(v);clearTouch();v=0;
 if(atGarage()){if(speed>2)tell('Frena para entrar en el garaje');else garagePanel();return}if(dist(route())>3.7){phone();return}
 if(special){if(Date.now()<gold){tell('Vuelve en '+Math.ceil((gold-Date.now())/1000)+' s');special=false;return}
 if(solo){gold=Date.now()+90000;localStorage['gold'+room]=gold;p.m+=120;save();tell('+120 €')}else{while(busy)await new Promise(ok=>setTimeout(ok,20));await sync('move');await sync('gold')}special=false;return}
 if(source>=0&&p.jobs.length<p.cap){panel.hidden=false;panel.innerHTML='<h2>'+shops[source%6]+'</h2>'+[0,1,2].map(i=>{let k=(source+p.n+i)%8;return btn(names[k]+(frail[k]>1?' (frágil)':'')+(weight[k]>2?' (pesado)':'')+' → '+zones[((source+5+i*2+p.n%4)%16)%6]+' · '+(35+i*20+k*5)+' €','take('+i+')')}).join('')+closeBtn;return}
 let j=p.jobs[0];if(!j)return
-if(j.drop){if(speed>2){tell('Frena para recogerla');return}delete j.drop;pending=jerks=strain=0;chime();p.jobs.push(p.jobs.shift());tell('Paquete recuperado')}else{let ok=cond(j),money=Math.round(j.pay*(.4+.6*ok))+p.staff*15+(ok>=.9&&Date.now()-j.time<35000?20:0);let owed=Math.min(money,p.debt||0);p.debt=(p.debt||0)-owed;money-=owed;p.m+=money;p.n++;p.rep[j.to%6]++;p.jobs.shift();tell('Entregado al '+Math.round(ok*100)+' % · +'+money+' €'+(owed?' (−'+owed+' € al garaje)':''));if(!p.jobs.length)source=j.to}
+if(j.drop){if(speed>2){tell('Frena para recogerla');return}delete j.drop;pending=jerks=strain=0;chime();p.jobs.push(p.jobs.shift());tell('Paquete recuperado')}else{let ok=cond(j),fast=timeStar(j),state=stateStar(ok),stars=1+fast+state,money=Math.round(j.pay*(.4+.6*ok))+p.staff*15+Math.round(j.pay*.15*(stars-1));let when=Math.round(j.el||0)+' s de '+limitOf(j)+' s';let owed=Math.min(money,p.debt||0);p.debt=(p.debt||0)-owed;money-=owed;p.m+=money;p.n++;p.rep[j.to%6]++;p.jobs.shift();result(stars,when,fast,state,ok,money);chime();if(owed)tell('−'+owed+' € para el garaje');if(!p.jobs.length)source=j.to}
 save();rebuild()}
 onkeydown=e=>{if(!ready)return;let k=e.key.toLowerCase();keys[k]=true;if(!e.repeat&&k==='e')action();if(!e.repeat&&k==='n')panel.hidden?openMap():resume();if(!e.repeat&&['m','escape'].includes(k))panel.hidden?phone():resume()}
 onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>keys={}
@@ -836,7 +846,7 @@ function toggleMeter(){monitor=!monitor;meter.hidden=!monitor;fpsN=0;fpsFrom=per
 for(let obj of scene.children){if(!obj.isMesh||obj===pool||obj===ring||obj===froth)continue;obj.updateMatrix();obj.matrixAutoUpdate=false}
 let last=performance.now(),ctx=$('map').getContext('2d')
 function frame(now){for(let animate of fountains)animate(t);froth.position.x=59.15+.09*Math.sin(t*1.72);surf.offset.y=t*.009;water.offset.x=t*.013;boats.forEach((g,i)=>{g.rotation.z=Math.sin(i+t)*.075;g.position.y=.12*Math.sin(i+t*2)})
-requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(slow>0){slow=Math.max(0,slow-dt);dt*=.4}t+=dt;gamepad()
+requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(slow>0){slow=Math.max(0,slow-dt);dt*=.4}t+=dt;gamepad();if(ready&&panel.hidden&&p.jobs[0])p.jobs[0].el=(p.jobs[0].el||0)+dt
 if(mapOpen())drawMap();else traffic(dt)
 for(let key in peers){let g=peers[key],o=g.userData.dest;if(!o)continue;let f=1-Math.exp(-dt*17);g.position.x+=(o.x-g.position.x)*f;g.position.z+=(o.z-g.position.z)*f;g.rotation.y+=Math.atan2(Math.sin(o.a-g.rotation.y),Math.cos(o.a-g.rotation.y))*f}
 let steer=0
@@ -868,7 +878,9 @@ if(mark&&dist(mark)<4){mark=null;tell('Has llegado a la marca')}let a=mark||rout
 let task=mark?'Ir':toGarage?'Reparar':special?'Premio dorado':source>=0&&p.jobs.length<p.cap?'Recoger':p.jobs[0]?.drop?'Recuperar':'Entregar'
 let dest=mark?'Punto del mapa':toGarage?'Garaje':special?'Plaza central':task==='Recoger'?shops[source%6]:task==='Recuperar'?'Caja caída':zones[(p.jobs[0]?.to||0)%6]
 function hud(id,value){let el=$(id);if(el.last!==value){el.innerHTML=value;el.last=value}}
-hud('goal','<em>≡</em><div><small>'+task+' · '+Math.round(d)+' m</small>'+dest+'</div>')
+let job=p.jobs[0],timer=''
+if(job&&!mark&&!toGarage&&!special&&task!=='Recoger'){let lim=limitOf(job),el=job.el||0,full=lim*.75,left=Math.ceil((el<=full?full:lim)-el),tone3=el<=full?'#3ae0be':el<=lim?'#ffcb33':'#ff5a3c';timer='<span class=clock><u style="width:'+Math.max(0,Math.round((1-el/lim)*50))*2+'%;background:'+tone3+'"></u></span><small style="color:'+tone3+'">'+(el<=full?'★ entera · '+left+' s':el<=lim?'½ ★ · '+left+' s':'Fuera de tiempo')+'</small>'}
+hud('goal','<em>≡</em><div><small>'+task+' · '+Math.round(d)+' m</small>'+dest+timer+'</div>')
 hud('cash','<em>€</em><div><small>Carga '+p.jobs.length+'/'+p.cap+'</small>'+p.m+' €</div>')
 hud('speed','<strong>'+Math.round(Math.abs(v)*3.6)+'</strong> <span>km/h</span><small style="color:'+['#3ae0be','#ffcb33','#ff8a3c','#ff4822'][stage()]+'">Moto '+Math.round(hp())+' %</small>'+(boxes.length?'<i><u style="width:'+Math.round(Math.min(1,Math.hypot(sway,swayZ))*20)*5+'%;background:'+(Math.hypot(sway,swayZ)>.8?'#ff4822':Math.hypot(sway,swayZ)>.5?'#ffcb33':'#3ae0be')+'"></u></i>':''))
 let shut=dist(route())>3.7&&!atGarage();if($('act').hidden!==shut)$('act').hidden=shut;hud('act',(touch?'':'E · ')+(atGarage()?'Reparar':mark?'Acción':task))
